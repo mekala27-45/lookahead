@@ -13,8 +13,8 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
         with:
           python-version: "3.12"
       - run: uv sync --frozen
@@ -25,11 +25,11 @@ jobs:
   gates:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
         with:
           python-version: "3.12"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: "22"
       - run: uv sync --frozen
@@ -65,8 +65,8 @@ jobs:
       LOOKAHEAD_REQUIRE_XGBOOST: "1"
       LOOKAHEAD_REQUIRE_MODEL: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
         with:
           python-version: "3.12"
       - run: uv sync --frozen
@@ -84,13 +84,15 @@ jobs:
         run: uv run pytest --nbmake notebooks -p no:cacheprovider
 
   web:
-    runs-on: ubuntu-latest
+    # ubuntu-latest moved to 26.04, which the pinned Playwright cannot install
+    # Chromium on. Stay on 24.04 until Playwright is upgraded.
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: web
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: "22"
           cache: npm
@@ -102,7 +104,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Every route, the statement, the tile map, the fan chart, the issued forecast, the toggles, phone layouts
         run: npx playwright test
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@v7
         with:
           python-version: "3.12"
       - run: uv sync --frozen
