@@ -20,13 +20,15 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # ubuntu-latest moved to 26.04, which the pinned Playwright cannot install
+    # Chromium on. Stay on 24.04 until Playwright is upgraded.
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: web
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: "22"
           cache: npm
@@ -45,7 +47,7 @@ jobs:
         env:
           NEXT_PUBLIC_BASE_PATH: /lookahead
           NEXT_PUBLIC_LOOKAHEAD_API: ${{ vars.LOOKAHEAD_API_URL }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: failure()
         with:
           name: playwright-report
@@ -53,8 +55,8 @@ jobs:
           retention-days: 7
       # Pages has to be enabled once in the repository's settings with GitHub Actions as the
       # source; the workflow's token cannot enable it (the first run tried and was refused).
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: web/out
 
@@ -66,4 +68,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
